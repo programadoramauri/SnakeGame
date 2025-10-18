@@ -1,7 +1,9 @@
+local Collision = require("core.collision")
+
 local Snake = {}
 Snake.__index = Snake
 
-function Snake.new(gridWidth, gridHeight)
+function Snake.new(gridWidth, gridHeight, eventBus)
 	local self = setmetatable({}, Snake)
 
 	self.gridWidth = gridWidth
@@ -11,6 +13,7 @@ function Snake.new(gridWidth, gridHeight)
 	self.speed = 10
 	self.timer = 0
 	self.alive = true
+	self.event = eventBus
 
 	return self
 end
@@ -38,10 +41,21 @@ function Snake:update(dt)
 
 		if newHead.x < 0 or newHead.x >= self.gridWidth or newHead.y < 0 or newHead.y >= self.gridHeight then
 			self.alive = false
+			if self.event then
+				self.event:emit("snake_died")
+			end
 		end
+
+		local hitSelf = Collision.checklist(newHead, self.body)
+		if hitSelf then
+			self.alive = false
+			if self.event then
+				self.event:emit("snake_died")
+			end
+		end
+
 		if self.alive then
 			table.remove(self.body)
-			self:checkSelfCollision()
 		end
 	end
 end

@@ -1,27 +1,32 @@
 local Snake = require("entities.snake")
 local Food = require("entities.food")
+local GameOver = require("states.gameover")
+local Collision = require("core.collision")
 
 local Playing = {}
 
 function Playing:enter(game)
-	game.snake = Snake.new(game.gridWidth, game.gridHeight)
+	game.snake = Snake.new(game.gridWidth, game.gridHeight, game.event)
 	game.food = Food.new(game.gridWidth, game.gridHeight, game.cellSize)
 	game.score = 0
+
+	game.event:on("food_eaten", function()
+		game.score = game.score + 1
+		game.food:respawn()
+	end)
+
+	game.event:on("snake_died", function()
+		game.state:switch(GameOver, game)
+	end)
 end
 
 function Playing:update(game, dt)
 	game.snake:update(dt)
 
 	local head = game.snake.body[1]
-	if head.x == game.food.x and head.y == game.food.y then
+	if Collision.check(head, game.food) then
 		game.snake:grow()
-		game.food:respawn()
-		game.score = game.score + 1
-	end
-
-	if not game.snake.alive then
-		local GameOver = require("states.gameover")
-		game.state:switch(GameOver, game)
+		game.event:emit("food_eaten")
 	end
 end
 

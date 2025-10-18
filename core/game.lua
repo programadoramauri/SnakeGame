@@ -1,14 +1,13 @@
 local State = require("core.state")
-local Playing = require("states.playing")
-local GameOver = require("states.gameover")
 local Menu = require("states.menu")
+local Event = require("core.event")
 
 local Game = {}
 Game.__index = Game
 
 function Game.new()
 	local self = setmetatable({}, Game)
-
+	self.event = Event.new()
 	self.state = State.new()
 
 	self.cellSize = 20
