@@ -1,4 +1,4 @@
-local Game = require("game")
+local Game = require("core.game")
 
 function love.load()
 	game = Game.new()
