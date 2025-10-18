@@ -85,10 +85,11 @@ function Snake:draw()
 			self.cellSize
 		)
 	end
-	love.graphics.setColor(1, 0, 0, 0.3)
 	for _, seg in ipairs(self.body) do
 		love.graphics.rectangle("line", seg.x * self.cellSize, seg.y * self.cellSize, self.cellSize, self.cellSize)
 	end
+
+	Physics.drawRects(self.body, self.cellSize, { 1, 0, 0, 0.3 })
 	love.graphics.setColor(1, 1, 1)
 end
 

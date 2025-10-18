@@ -42,6 +42,10 @@ function Playing:draw(game)
 end
 
 function Playing:keypressed(game, key)
+	if key == "f3" then
+		local Physics = require("core.physics")
+		Physics.debug = not Physics.debug
+	end
 	game.snake:keypressed(key)
 end
 

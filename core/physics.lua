@@ -11,4 +11,25 @@ end
 function Physics.outOfBounds(rect, worldW, worldH)
 	return rect.x < 0 or rect.y < 0 or rect.x + rect.w > worldW or rect.y + rect.h > worldH
 end
+
+Physics.debug = false
+
+function Physics.drawRect(rect, color)
+	if not Physics.debug then
+		return
+	end
+	love.graphics.setColor(color or { 0, 1, 0, 0.4 })
+	love.graphics.rectangle("line", rect.x, rect.y, rect.w, rect.h)
+end
+
+function Physics.drawRects(list, size, color)
+	if not Physics.debug then
+		return
+	end
+	for _, obj in ipairs(list) do
+		local rect = Physics.rect(obj.x * size, obj.y * size, size)
+		Physics.drawRect(rect, color)
+	end
+end
+
 return Physics

@@ -1,3 +1,4 @@
+local Physics = require("core.physics")
 local Food = {}
 Food.__index = Food
 
@@ -13,6 +14,7 @@ end
 function Food:draw()
 	love.graphics.setColor(1, 0, 0)
 	love.graphics.rectangle("fill", self.x * self.cellSize, self.y * self.cellSize, self.cellSize, self.cellSize)
+	Physics.drawRect(Physics.rect(self.x * self.cellSize, self.y * self.cellSize, self.cellSize), { 0, 1, 0, 0.4 })
 end
 
 function Food:respawn()
