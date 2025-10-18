@@ -91,6 +91,26 @@ function Snake:draw()
 
 	Physics.drawRects(self.body, self.cellSize, { 1, 0, 0, 0.3 })
 	love.graphics.setColor(1, 1, 1)
+	if Physics.debug then
+		local head = self.body[1]
+		local cx = head.x * self.cellSize + self.cellSize / 2
+		local cy = head.y * self.cellSize + self.cellSize / 2
+		local dx, dy = 0, 0
+		if self.dir == "up" then
+			dy = -1
+		end
+		if self.dir == "down" then
+			dy = 1
+		end
+		if self.dir == "left" then
+			dx = -1
+		end
+		if self.dir == "right" then
+			dx = 1
+		end
+		love.graphics.setColor(0, 1, 1)
+		love.graphics.line(cx, cy, cx + dx * 20, cy + dy * 20)
+	end
 end
 
 function Snake:grow()
