@@ -1,15 +1,17 @@
 local Collision = require("core.collision")
+local Physics = require("core.physics")
 
 local Snake = {}
 Snake.__index = Snake
 
-function Snake.new(gridWidth, gridHeight, eventBus)
+function Snake.new(gridWidth, gridHeight, eventBus, cellSize)
 	local self = setmetatable({}, Snake)
 
 	self.gridWidth = gridWidth
 	self.gridHeight = gridHeight
 	self.body = { { x = 10, y = 10 } }
 	self.dir = "right"
+	self.cellSize = cellSize or 20
 	self.speed = 10
 	self.timer = 0
 	self.alive = true
@@ -39,15 +41,16 @@ function Snake:update(dt)
 
 		table.insert(self.body, 1, newHead)
 
-		if newHead.x < 0 or newHead.x >= self.gridWidth or newHead.y < 0 or newHead.y >= self.gridHeight then
+		local headBox = Physics.rect(newHead.x * self.cellSize, newHead.y * self.cellSize, self.cellSize)
+
+		if self:checkSelfCollision() then
 			self.alive = false
 			if self.event then
 				self.event:emit("snake_died")
 			end
 		end
 
-		local hitSelf = Collision.checklist(newHead, self.body)
-		if hitSelf then
+		if Physics.outOfBounds(headBox, self.gridWidth * self.cellSize, self.gridHeight * self.cellSize) then
 			self.alive = false
 			if self.event then
 				self.event:emit("snake_died")
@@ -74,8 +77,19 @@ end
 
 function Snake:draw()
 	for _, segment in ipairs(self.body) do
-		love.graphics.rectangle("fill", segment.x * 20, segment.y * 20, 20, 20)
+		love.graphics.rectangle(
+			"fill",
+			segment.x * self.cellSize,
+			segment.y * self.cellSize,
+			self.cellSize,
+			self.cellSize
+		)
 	end
+	love.graphics.setColor(1, 0, 0, 0.3)
+	for _, seg in ipairs(self.body) do
+		love.graphics.rectangle("line", seg.x * self.cellSize, seg.y * self.cellSize, self.cellSize, self.cellSize)
+	end
+	love.graphics.setColor(1, 1, 1)
 end
 
 function Snake:grow()
@@ -84,14 +98,22 @@ function Snake:grow()
 end
 
 function Snake:checkSelfCollision()
+	if #self.body < 4 then
+		return false
+	end
+
 	local head = self.body[1]
+	local headBox = Physics.rect(head.x * self.cellSize, head.y * self.cellSize, self.cellSize)
+
 	for i = 2, #self.body do
-		local segment = self.body[i]
-		if head.x == segment.x and head.y == segment.y then
-			self.alive = false
-			break
+		local seg = self.body[i]
+		local segBox = Physics.rect(seg.x * self.cellSize, seg.y * self.cellSize, self.cellSize)
+		if Physics.overlaps(headBox, segBox) then
+			return true
 		end
 	end
+
+	return false
 end
 
 function Snake:reset()
