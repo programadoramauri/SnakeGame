@@ -49,6 +49,7 @@ function Playing:enter(game)
 	end)
 
 	game.event:on("snake_died", function()
+		love.timer.sleep(0.2)
 		game.state:switch(GameOver, game)
 	end)
 end
