@@ -21,6 +21,7 @@ function DebugPanel:draw()
 	if not self.visible then
 		return
 	end
+	love.graphics.setColor(1, 1, 1, 1)
 	love.graphics.setFont(self.font)
 	local x, y = 10, 10
 	for _, line in ipairs(self.lines) do

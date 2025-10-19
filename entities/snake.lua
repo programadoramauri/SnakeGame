@@ -1,8 +1,24 @@
 local Collision = require("core.collision")
 local Physics = require("core.physics")
+local Entity = require("core.ecs.entity")
 
 local Snake = {}
 Snake.__index = Snake
+
+function Snake.create(cellSize, gridWidth, gridHeight)
+	local e = Entity.new("snake")
+
+	e:addComponent("position", { x = 10, y = 10 })
+	e:addComponent("velocity", { dx = 1, dy = 0, stepTime = 0.15, timer = 0 })
+	e:addComponent("render", { color = { 1, 1, 1 }, size = cellSize })
+	e:addComponent("physics", {
+		size = cellSize,
+		worldW = gridWidth * cellSize,
+		worldH = gridHeight * cellSize,
+	})
+
+	return e
+end
 
 function Snake.new(gridWidth, gridHeight, eventBus, cellSize)
 	local self = setmetatable({}, Snake)

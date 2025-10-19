@@ -1,20 +1,46 @@
 local Snake = require("entities.snake")
 local Food = require("entities.food")
+local MovementSystem = require("systems.movement")
+local PhysicsSystem = require("systems.physics")
+local RenderSystem = require("systems.render")
+local CollisionSystem = require("systems.collision")
 local GameOver = require("states.gameover")
 local Physics = require("core.physics")
 local DebugPanel = require("core.debugpanel")
+local InputSystem = require("systems.input")
 
 local Playing = {}
 
 function Playing:enter(game)
-	game.snake = Snake.new(game.gridWidth, game.gridHeight, game.event, game.cellSize)
-	game.food = Food.new(game.gridWidth, game.gridHeight, game.cellSize)
+	local cellSize = game.cellSize
+	local gw, gh = game.gridWidth, game.gridHeight
+
+	game.entities = {
+		Snake.create(cellSize, gw, gh),
+		Food.create(cellSize, gw, gh),
+	}
+
+	game.systems = {
+		input = InputSystem,
+		movement = MovementSystem,
+		physics = PhysicsSystem,
+		render = RenderSystem,
+		collision = CollisionSystem,
+	}
+
 	game.debug = DebugPanel.new()
 	game.score = 0
 
 	game.event:on("food_eaten", function()
 		game.score = game.score + 1
-		game.food:respawn()
+		local gridW, gridH = game.gridWidth, game.gridHeight
+		for _, e in ipairs(game.entities) do
+			if e.id == "food" then
+				local pos = e:get("position")
+				pos.x = math.random(0, gridW - 1)
+				pos.y = math.random(0, gridH - 1)
+			end
+		end
 	end)
 
 	game.event:on("snake_died", function()
@@ -23,40 +49,44 @@ function Playing:enter(game)
 end
 
 function Playing:update(game, dt)
-	game.snake:update(dt)
-	local head = game.snake.body[1]
+	local entities = game.entities
+	game.systems.input:update(entities)
+	game.systems.movement:update(entities, dt)
+	game.systems.physics:update(entities)
+	game.systems.collision:update(game, entities)
 
-	game.debug:addLine("FPS", love.timer.getFPS())
-	game.debug:addLine("Posição da cabeça", string.format("%d, %d", head.x, head.y))
-	game.debug:addLine("Direção", game.snake.dir)
-	game.debug:addLine("Segmentos", #game.snake.body)
-	game.debug:addLine("Pontuação", game.score)
-	game.debug:addLine("Physics Debug", tostring(Physics.debug))
-
-	local headBox = Physics.rect(head.x * game.cellSize, head.y * game.cellSize, game.cellSize)
-	local foodBox = Physics.rect(game.food.x * game.cellSize, game.food.y * game.cellSize, game.cellSize)
-
-	if Physics.overlaps(headBox, foodBox) then
-		game.snake:grow()
-		game.event:emit("food_eaten")
+	if game.debug and game.debug.visible then
+		local fps = love.timer.getFPS()
+		game.debug:addLine("FPS", fps)
+		local snake = entities[1]
+		local pos = snake:get("position")
+		local vel = snake:get("velocity")
+		local food = game.entities[2]
+		game.debug:addLine("Posição", string.format("%d, %d", pos.x, pos.y))
+		game.debug:addLine("Velocidade", string.format("%d, %d", vel.dx, vel.dy))
+		if food then
+			local fpos = food:get("position")
+			game.debug:addLine("Food Pos", string.format("%d, %d", fpos.x, fpos.y))
+		end
 	end
 end
 
 function Playing:draw(game)
-	game.snake:draw()
-	game.food:draw()
-	love.graphics.setColor(1, 1, 1)
-	love.graphics.print("Pontuação: " .. game.score, 10, 10)
-	game.debug:draw()
+	local entities = game.entities
+	game.systems.render:draw(entities)
+	if game.debug then
+		game.debug:draw()
+	end
 end
 
 function Playing:keypressed(game, key)
 	if key == "f3" then
-		local Physics = require("core.physics")
 		Physics.debug = not Physics.debug
 		game.debug:toggle()
 	else
-		game.snake:keypressed(key)
+		if game.systems and game.systems.input and game.systems.input.keypressed then
+			game.systems.input:keypressed(game.entities, key)
+		end
 	end
 end
 
