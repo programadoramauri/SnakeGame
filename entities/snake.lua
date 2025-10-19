@@ -16,6 +16,10 @@ function Snake.create(cellSize, gridWidth, gridHeight)
 		worldW = gridWidth * cellSize,
 		worldH = gridHeight * cellSize,
 	})
+	e:addComponent("segments", {
+		list = { { x = 10, y = 10 } },
+		grow = 0,
+	})
 
 	return e
 end

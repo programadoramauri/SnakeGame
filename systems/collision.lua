@@ -21,12 +21,15 @@ function CollisionSystem:update(game, entities)
 
 	local head = snake:get("position")
 	local sphy = snake:get("physics")
+	local segs = snake:get("segments")
 	local fpos = food:get("position")
 	local frend = food:get("render")
 
 	local cell = sphy.size or frend.size
 
 	local headBox = Physics.rect(head.x * cell, head.y * cell, cell)
+	local foodBox = Physics.rect(fpos.x * cell, fpos.y * cell, cell)
+
 	if Physics.outOfBounds(headBox, sphy.worldW, sphy.worldH) then
 		if game.event then
 			game.event:emit("snake_died")
@@ -34,19 +37,19 @@ function CollisionSystem:update(game, entities)
 		return
 	end
 
-	local foodBox = Physics.rect(fpos.x * cell, fpos.y * cell, cell)
 	if Physics.overlaps(headBox, foodBox) then
 		if game.event then
 			game.event:emit("food_eaten")
 		end
 	end
 
-	if snake.segments then
-		for i = 2, #snake.segments do
-			local seg = snake.segments[i]
-			if head.x == seg.x and head.y == seg.y then
-				game.event:emit("snake_died")
-				break
+	if segs and #segs.list > 4 then
+		for i = 2, #segs.list do
+			local part = segs.list[i]
+			if part.x == head.x and part.y == head.y then
+				if game.event then
+					game.event:emit("snake_died")
+				end
 			end
 		end
 	end

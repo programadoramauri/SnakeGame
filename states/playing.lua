@@ -8,6 +8,7 @@ local GameOver = require("states.gameover")
 local Physics = require("core.physics")
 local DebugPanel = require("core.debugpanel")
 local InputSystem = require("systems.input")
+local BodySystem = require("systems.body")
 
 local Playing = {}
 
@@ -22,7 +23,7 @@ function Playing:enter(game)
 
 	game.systems = {
 		input = InputSystem,
-		movement = MovementSystem,
+		body = BodySystem,
 		physics = PhysicsSystem,
 		render = RenderSystem,
 		collision = CollisionSystem,
@@ -35,6 +36,10 @@ function Playing:enter(game)
 		game.score = game.score + 1
 		local gridW, gridH = game.gridWidth, game.gridHeight
 		for _, e in ipairs(game.entities) do
+			if e.id == "snake" then
+				local segs = e:get("segments")
+				segs.grow = segs.grow + 2
+			end
 			if e.id == "food" then
 				local pos = e:get("position")
 				pos.x = math.random(0, gridW - 1)
@@ -51,7 +56,7 @@ end
 function Playing:update(game, dt)
 	local entities = game.entities
 	game.systems.input:update(entities)
-	game.systems.movement:update(entities, dt)
+	game.systems.body:update(entities, dt)
 	game.systems.physics:update(entities)
 	game.systems.collision:update(game, entities)
 
