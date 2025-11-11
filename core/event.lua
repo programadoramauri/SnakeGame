@@ -1,27 +1,33 @@
-local Event = {}
-Event.__index = Event
+local Event = { listeners = {} }
 
-function Event.new()
-	local self = setmetatable({}, Event)
-	self.listeners = {}
-	return self
-end
-
-function Event:on(eventName, callback)
-	if not self.listeners[eventName] then
-		self.listeners[eventName] = {}
+function Event.subscribe(eventName, callback)
+	if not Event.listeners[eventName] then
+		Event.listeners[eventName] = {}
 	end
-	table.insert(self.listeners[eventName], callback)
+	table.insert(Event.listeners[eventName], callback)
 end
 
-function Event:emit(eventName, data)
-	local eventListeners = self.listeners[eventName]
-	if not eventListeners then
+function Event.publish(eventName, data)
+	print("[EVENT]", eventName, data)
+	local list = Event.listeners[eventName]
+	if not list then
 		return
 	end
-	for _, callback in ipairs(eventListeners) do
+	for _, callback in ipairs(list) do
 		callback(data)
 	end
 end
+
+function Event.clear(eventName)
+	if eventName then
+		Event.listeners[eventName] = nil
+	else
+		Event.listeners = {}
+	end
+end
+
+Event.on = Event.subscribe
+Event.emit = Event.publish
+Event.off = Event.clear
 
 return Event

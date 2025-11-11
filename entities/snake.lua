@@ -66,14 +66,14 @@ function Snake:update(dt)
 		if self:checkSelfCollision() then
 			self.alive = false
 			if self.event then
-				self.event:emit("snake_died")
+				self.event.emit("snake_died")
 			end
 		end
 
 		if Physics.outOfBounds(headBox, self.gridWidth * self.cellSize, self.gridHeight * self.cellSize) then
 			self.alive = false
 			if self.event then
-				self.event:emit("snake_died")
+				self.event.emit("snake_died")
 			end
 		end
 

@@ -32,14 +32,14 @@ function CollisionSystem:update(game, entities)
 
 	if Physics.outOfBounds(headBox, sphy.worldW, sphy.worldH) then
 		if game.event then
-			game.event:emit("snake_died")
+			game.event.emit("snake_died")
 		end
 		return
 	end
 
 	if Physics.overlaps(headBox, foodBox) then
 		if game.event then
-			game.event:emit("food_eaten")
+			game.event.emit("food_eaten")
 		end
 	end
 
@@ -48,7 +48,7 @@ function CollisionSystem:update(game, entities)
 			local part = segs.list[i]
 			if part.x == head.x and part.y == head.y then
 				if game.event then
-					game.event:emit("snake_died")
+					game.event.emit("snake_died")
 				end
 			end
 		end

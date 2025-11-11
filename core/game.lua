@@ -7,7 +7,7 @@ Game.__index = Game
 
 function Game.new()
 	local self = setmetatable({}, Game)
-	self.event = Event.new()
+	self.event = Event
 	self.state = State.new()
 
 	self.cellSize = 20
@@ -16,6 +16,8 @@ function Game.new()
 	self.gridWidth = love.graphics.getWidth() / self.cellSize
 	self.gridHeight = love.graphics.getHeight() / self.cellSize
 	self.score = 0
+	-- local TestHUD = require("states.test_hud")
+	-- game.state:switch(TestHUD, game)
 
 	self.state:switch(Menu, self)
 	return self

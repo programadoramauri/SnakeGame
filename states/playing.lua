@@ -1,6 +1,5 @@
 local Snake = require("entities.snake")
 local Food = require("entities.food")
-local MovementSystem = require("systems.movement")
 local PhysicsSystem = require("systems.physics")
 local RenderSystem = require("systems.render")
 local CollisionSystem = require("systems.collision")
@@ -9,12 +8,24 @@ local Physics = require("core.physics")
 local DebugPanel = require("core.debugpanel")
 local InputSystem = require("systems.input")
 local BodySystem = require("systems.body")
+local HUD = require("ui.hud")
+local Toasts = require("ui.panels.toast")
+local ScorePanel = require("ui.panels.score")
+local PauseBadge = require("ui.panels.pause")
+local Event = require("core.event")
 
 local Playing = {}
 
 function Playing:enter(game)
 	local cellSize = game.cellSize
 	local gw, gh = game.gridWidth, game.gridHeight
+
+	game.hud = HUD
+	game.hud.register("score", ScorePanel)
+	game.hud.register("toast", Toasts)
+	game.hud.register("pause", PauseBadge)
+
+	Event.publish("game:restart")
 
 	game.entities = {
 		Snake.create(cellSize, gw, gh),
@@ -32,8 +43,9 @@ function Playing:enter(game)
 	game.debug = DebugPanel.new()
 	game.score = 0
 
-	game.event:on("food_eaten", function()
+	game.event.on("food_eaten", function()
 		game.score = game.score + 1
+		Event.publish("score:add", 10)
 		local gridW, gridH = game.gridWidth, game.gridHeight
 		for _, e in ipairs(game.entities) do
 			if e.id == "snake" then
@@ -48,7 +60,8 @@ function Playing:enter(game)
 		end
 	end)
 
-	game.event:on("snake_died", function()
+	game.event.on("snake_died", function()
+		Event.publish("game:over")
 		love.timer.sleep(0.2)
 		game.state:switch(GameOver, game)
 	end)
@@ -60,6 +73,7 @@ function Playing:update(game, dt)
 	game.systems.body:update(entities, dt)
 	game.systems.physics:update(entities)
 	game.systems.collision:update(game, entities)
+	game.hud.update(dt)
 
 	if game.debug and game.debug.visible then
 		local fps = love.timer.getFPS()
@@ -82,6 +96,9 @@ function Playing:draw(game)
 	game.systems.render:draw(entities)
 	if game.debug then
 		game.debug:draw()
+	end
+	if game.hud then
+		game.hud.draw()
 	end
 end
 
